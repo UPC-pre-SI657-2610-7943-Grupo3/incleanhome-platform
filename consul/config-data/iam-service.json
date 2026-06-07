@@ -1,0 +1,40 @@
+{
+  "ServiceInfo": {
+    "Name": "iam-service",
+    "Version": "1.0.0",
+    "Description": "Identity and Access Management for InCleanHome"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api",
+    "ExpirationMinutes": 60,
+    "RefreshExpirationDays": 7
+  },
+  "Auth0": {
+    "Domain": "TU_DOMINIO.auth0.com",
+    "Audience": "TU_AUTH0_API_IDENTIFIER",
+    "ClientId": "TU_AUTH0_CLIENT_ID",
+    "Enabled": false
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:8080"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": true
+  },
+  "DefaultRoles": ["Customer", "Worker", "Admin"],
+  "Password": {
+    "MinLength": 8,
+    "RequireUppercase": true,
+    "RequireDigit": true,
+    "RequireSpecial": false,
+    "BcryptWorkFactor": 11
+  },
+  "WorkerDocument": {
+    "MaxSizeMB": 5,
+    "AllowedExtensions": [".pdf", ".jpg", ".jpeg", ".png"]
+  }
+}

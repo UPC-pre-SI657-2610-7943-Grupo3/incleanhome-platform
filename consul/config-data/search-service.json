@@ -1,0 +1,25 @@
+{
+  "ServiceInfo": {
+    "Name": "search-service",
+    "Version": "0.1.0",
+    "Description": "Search and service catalog (PostgreSQL full-text search)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Search": {
+    "PageSize": 20,
+    "MaxPageSize": 100,
+    "DefaultRadiusKm": 5.0,
+    "MaxRadiusKm": 50.0
+  },
+  "Catalog": {
+    "FeaturedServicesCount": 10
+  },
+  "Status": "PLACEHOLDER - Service not yet implemented"
+}

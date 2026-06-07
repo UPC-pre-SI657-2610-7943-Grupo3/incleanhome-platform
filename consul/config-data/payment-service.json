@@ -1,0 +1,27 @@
+{
+  "ServiceInfo": {
+    "Name": "payment-service",
+    "Version": "0.1.0",
+    "Description": "Payment processing and commissions (not yet implemented)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Payment": {
+    "CommissionPercentage": 10.0,
+    "CurrencyCode": "PEN",
+    "MinAmount": 10.0,
+    "MaxAmount": 5000.0
+  },
+  "Izipay": {
+    "BaseUrl": "https://api.micuentaweb.pe",
+    "ShopId": "REPLACE_WITH_SHOP_ID",
+    "Enabled": false
+  },
+  "Status": "PLACEHOLDER - Service not yet implemented"
+}

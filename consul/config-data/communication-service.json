@@ -1,0 +1,34 @@
+{
+  "ServiceInfo": {
+    "Name": "communication-service",
+    "Version": "0.1.0",
+    "Description": "Unified messaging and notifications service (Messaging + Notifications bounded contexts)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Messaging": {
+    "MaxMessageLength": 1000,
+    "RetentionDays": 90
+  },
+  "Notifications": {
+    "BatchSize": 100,
+    "RetryAttempts": 3,
+    "RetryDelaySeconds": 30
+  },
+  "Twilio": {
+    "AccountSid": "REPLACE_WITH_TWILIO_SID",
+    "FromNumber": "+1234567890",
+    "Enabled": false
+  },
+  "Firebase": {
+    "ProjectId": "incleanhome",
+    "Enabled": false
+  },
+  "Status": "PLACEHOLDER - Service not yet implemented"
+}

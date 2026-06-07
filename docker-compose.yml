@@ -1,0 +1,215 @@
+# InCleanHome - Docker Compose for local development
+# This file orchestrates the full InCleanHome platform locally.
+# Assumes a sibling-folder layout (Option 1 of the deployment strategy):
+#
+#   ~/proyectos/incleanhome/
+#   ├── incleanhome-platform/        
+#   ├── incleanhome-api-gateway/
+#   ├── incleanhome-iam-service/
+#   └── incleanhome-profile-service/
+#
+# Usage:
+#   1. Copy .env.example to .env and fill in the secrets.
+#   2. Run: docker compose up --build
+#   3. Open Consul UI: http://localhost:8500
+#   4. Open API Gateway: http://localhost:8080
+
+
+name: incleanhome
+
+services:
+  # CONSUL - Config Server + Service Discovery
+  consul:
+    image: hashicorp/consul:1.18
+    container_name: incleanhome-consul
+    restart: unless-stopped
+    ports:
+      - "8500:8500"   # UI and HTTP API
+      - "8600:8600/udp" # DNS
+    command: >
+      agent -server -ui -bootstrap-expect=1
+      -client=0.0.0.0
+      -data-dir=/consul/data
+      -node=consul-server
+    volumes:
+      - consul-data:/consul/data
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  
+  # CONSUL SEEDER - Loads config JSONs into Consul KV at startup
+  # Runs ONCE: reads consul/config-data/*.json and PUTs them into Consul KV
+  consul-seeder:
+    build:
+      context: ./consul-seeder
+    container_name: incleanhome-consul-seeder
+    depends_on:
+      consul:
+        condition: service_healthy
+    volumes:
+      - ./consul/config-data:/config-data:ro
+    environment:
+      CONSUL_HTTP_ADDR: http://consul:8500
+    networks:
+      - incleanhome-net
+    restart: "no"  # Run once and exit
+
+  # POSTGRESQL - IAM Service Database
+  iam-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-iam-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iam_db
+      POSTGRES_USER: ${IAM_DB_USER:-iam_user}
+      POSTGRES_PASSWORD: ${IAM_DB_PASSWORD:-iam_pass}
+    ports:
+      - "5532:5432"  
+    volumes:
+      - iam-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${IAM_DB_USER:-iam_user} -d iam_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # POSTGRESQL - Profile Service Database
+  profile-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-profile-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: profile_db
+      POSTGRES_USER: ${PROFILE_DB_USER:-profile_user}
+      POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:-profile_pass}
+    ports:
+      - "5533:5432"
+    volumes:
+      - profile-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PROFILE_DB_USER:-profile_user} -d profile_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API GATEWAY (YARP)
+  api-gateway:
+    build:
+      context: ../incleanhome-api-gateway
+      dockerfile: Dockerfile
+    container_name: incleanhome-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: api-gateway
+    depends_on:
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # IAM SERVICE
+  iam-service:
+    build:
+      context: ../incleanhome-iam-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-iam-service
+    restart: unless-stopped
+    ports:
+      - "5001:5001"  # internal port - only reachable through the gateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5001
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: iam-service
+      # Secrets (not in Consul - injected by env)
+      IAM_DB_CONNECTION: "Host=iam-db;Port=5432;Database=iam_db;Username=${IAM_DB_USER:-iam_user};Password=${IAM_DB_PASSWORD:-iam_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-please-change-this-to-a-strong-secret-with-at-least-32-chars}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
+    depends_on:
+      iam-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+  # PROFILE SERVICE
+  profile-service:
+    build:
+      context: ../incleanhome-profile-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-profile-service
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5002
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: profile-service
+      PROFILE_DB_CONNECTION: "Host=profile-db;Port=5432;Database=profile_db;Username=${PROFILE_DB_USER:-profile_user};Password=${PROFILE_DB_PASSWORD:-profile_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-please-change-this-to-a-strong-secret-with-at-least-32-chars}
+    depends_on:
+      profile-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+# Networks and Volumes
+networks:
+  incleanhome-net:
+    driver: bridge
+    name: incleanhome-net
+
+volumes:
+  consul-data:
+  iam-db-data:
+  profile-db-data:

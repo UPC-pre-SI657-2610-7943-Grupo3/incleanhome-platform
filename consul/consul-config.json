@@ -1,0 +1,18 @@
+{
+  "log_level": "INFO",
+  "datacenter": "dc1",
+  "ui_config": {
+    "enabled": true
+  },
+  "connect": {
+    "enabled": true
+  },
+  "ports": {
+    "http": 8500,
+    "dns": 8600
+  },
+  "telemetry": {
+    "prometheus_retention_time": "60s",
+    "disable_hostname": true
+  }
+}

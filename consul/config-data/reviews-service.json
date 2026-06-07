@@ -1,0 +1,27 @@
+{
+  "ServiceInfo": {
+    "Name": "reviews-service",
+    "Version": "0.1.0",
+    "Description": "Reviews, evaluations and reports (Reviews + Reports bounded contexts)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Reviews": {
+    "MinRating": 1,
+    "MaxRating": 5,
+    "MaxCommentLength": 500,
+    "AllowEdit": true,
+    "EditGracePeriodHours": 24
+  },
+  "Reports": {
+    "GenerationScheduleCron": "0 0 * * *",
+    "RetentionDays": 365
+  },
+  "Status": "PLACEHOLDER - Service not yet implemented"
+}

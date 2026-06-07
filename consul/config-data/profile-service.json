@@ -1,0 +1,31 @@
+{
+  "ServiceInfo": {
+    "Name": "profile-service",
+    "Version": "1.0.0",
+    "Description": "User profile management for InCleanHome"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api",
+    "ValidateLifetime": true,
+    "ValidateIssuer": true,
+    "ValidateAudience": true
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:8080"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Profile": {
+    "AvatarMaxSizeMB": 2,
+    "AvatarAllowedExtensions": [".jpg", ".jpeg", ".png", ".webp"],
+    "BioMaxLength": 500
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001"
+  }
+}

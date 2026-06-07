@@ -1,0 +1,26 @@
+{
+  "ServiceInfo": {
+    "Name": "booking-service",
+    "Version": "0.1.0",
+    "Description": "Booking and scheduling management (not yet implemented)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Booking": {
+    "MinAdvanceHours": 2,
+    "MaxAdvanceDays": 90,
+    "DefaultDurationMinutes": 120,
+    "CancellationGraceHours": 24
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001",
+    "ProfileServiceUrl": "http://profile-service:5002"
+  },
+  "Status": "PLACEHOLDER - Service not yet implemented"
+}

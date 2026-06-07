@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Docker volumes (persisted in named volumes, not in workspace)
+volumes/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temp scripts output
+scripts/output/
+
+# Documentación local
+docs/
+
+# Scripts auxiliares locales
+scripts/
+
+# READMEs internos opcionales
+consul-seeder/README.md
+postgres/README.md
+
