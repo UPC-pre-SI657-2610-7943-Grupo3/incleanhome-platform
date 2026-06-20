@@ -1,27 +1,52 @@
 {
   "ServiceInfo": {
     "Name": "payment-service",
-    "Version": "0.1.0",
-    "Description": "Payment processing and commissions (not yet implemented)"
+    "Version": "1.0.0",
+    "Description": "Payments — ServicePayment + PaymentMethod (MercadoPago integration)"
   },
   "Jwt": {
     "Issuer": "incleanhome",
     "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://incleanhome.web.app"
+    ]
   },
   "Database": {
     "AutoMigrate": true,
     "SeedData": false
   },
   "Payment": {
-    "CommissionPercentage": 10.0,
-    "CurrencyCode": "PEN",
-    "MinAmount": 10.0,
-    "MaxAmount": 5000.0
+    "PlatformFeePercent": 10,
+    "DefaultCurrency": "PEN"
   },
-  "Izipay": {
-    "BaseUrl": "https://api.micuentaweb.pe",
-    "ShopId": "REPLACE_WITH_SHOP_ID",
-    "Enabled": false
+  "MercadoPago": {
+    "Enabled": true,
+    "SuccessUrl": "https://incleanhome.web.app/payment/success",
+    "FailureUrl": "https://incleanhome.web.app/payment/failure",
+    "PendingUrl": "https://incleanhome.web.app/payment/pending",
+    "NotificationUrl": "http://localhost:8080/api/v1/mercadopago/webhook"
   },
-  "Status": "PLACEHOLDER - Service not yet implemented"
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001",
+    "ProfileServiceUrl": "http://profile-service:5002",
+    "BookingServiceUrl": "http://booking-service:5003"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.payment.events" },
+    "Consumers": {
+      "BookingCompleted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
 }

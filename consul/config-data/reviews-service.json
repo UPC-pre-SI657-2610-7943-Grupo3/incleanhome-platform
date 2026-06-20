@@ -1,27 +1,46 @@
 {
   "ServiceInfo": {
     "Name": "reviews-service",
-    "Version": "0.1.0",
-    "Description": "Reviews, evaluations and reports (Reviews + Reports bounded contexts)"
+    "Version": "1.0.0",
+    "Description": "Reviews & Evaluation — Review + Report + SuspensionAppeal"
   },
   "Jwt": {
     "Issuer": "incleanhome",
     "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://incleanhome.web.app"
+    ]
   },
   "Database": {
     "AutoMigrate": true,
     "SeedData": false
   },
   "Reviews": {
-    "MinRating": 1,
-    "MaxRating": 5,
-    "MaxCommentLength": 500,
-    "AllowEdit": true,
-    "EditGracePeriodHours": 24
+    "ReportThresholdToSuspend": 3,
+    "DefaultSuspensionDays": 30,
+    "AllowEditWithinHours": 24
   },
-  "Reports": {
-    "GenerationScheduleCron": "0 0 * * *",
-    "RetentionDays": 365
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001",
+    "ProfileServiceUrl": "http://profile-service:5002",
+    "BookingServiceUrl": "http://booking-service:5003"
   },
-  "Status": "PLACEHOLDER - Service not yet implemented"
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.reviews.events" },
+    "Consumers": {
+      "BookingCompleted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
 }

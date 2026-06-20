@@ -1,25 +1,51 @@
 {
   "ServiceInfo": {
     "Name": "search-service",
-    "Version": "0.1.0",
-    "Description": "Search and service catalog (PostgreSQL full-text search)"
+    "Version": "1.0.0",
+    "Description": "Search & Catalog — AvailabilitySlot + worker discovery"
   },
   "Jwt": {
     "Issuer": "incleanhome",
     "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://incleanhome.web.app"
+    ]
   },
   "Database": {
     "AutoMigrate": true,
     "SeedData": false
   },
   "Search": {
-    "PageSize": 20,
+    "DefaultPageSize": 20,
     "MaxPageSize": 100,
-    "DefaultRadiusKm": 5.0,
-    "MaxRadiusKm": 50.0
+    "CacheTtlSeconds": 60
   },
-  "Catalog": {
-    "FeaturedServicesCount": 10
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001",
+    "ProfileServiceUrl": "http://profile-service:5002",
+    "BookingServiceUrl": "http://booking-service:5003",
+    "ReviewsServiceUrl": "http://reviews-service:5006"
   },
-  "Status": "PLACEHOLDER - Service not yet implemented"
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.search.events" },
+    "Consumers": {
+      "WorkerProfileUpdated": true,
+      "BookingCompleted": true,
+      "WorkerDocumentsApproved": true,
+      "UserSuspended": true,
+      "UserSuspensionCleared": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
 }

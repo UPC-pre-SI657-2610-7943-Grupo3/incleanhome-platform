@@ -10,12 +10,9 @@ set -e
 CONFIG_DIR="${CONFIG_DIR:-/config-data}"
 CONSUL_HTTP_ADDR="${CONSUL_HTTP_ADDR:-http://consul:8500}"
 
-echo "================================================================"
 echo " InCleanHome Consul Seeder"
-echo "================================================================"
 echo " Consul:  $CONSUL_HTTP_ADDR"
 echo " Source:  $CONFIG_DIR"
-echo "================================================================"
 
 # Wait for Consul to be reachable (in case healthcheck still hasn't passed)
 echo ""
@@ -80,11 +77,9 @@ for file in "$CONFIG_DIR"/*.json; do
 done
 
 echo ""
-echo "================================================================"
 echo " Seeding complete."
 echo "  Loaded: $LOADED"
 echo "  Failed: $FAILED"
-echo "================================================================"
 
 if [ "$FAILED" -gt 0 ]; then
   exit 1

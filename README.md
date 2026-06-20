@@ -1,64 +1,83 @@
 # InCleanHome Platform
-> Orchestration repository for the InCleanHome microservices system.
-This repo defines how all InCleanHome components run together in local
-development with Docker Compose. It is the **single source of truth** for
-the system topology: which services exist, how they connect, which configs
-they read, and how to bring them up.
 
-## What this repo contains
-| Folder | What it has | Purpose |
-|---|---|---|
-| `docker-compose.yml` | Service definitions | Orchestrate all containers locally |
-| `consul/config-data/` | Per-service JSON configs | Loaded into Consul KV at startup |
-| `consul-seeder/` | One-shot loader container | Reads JSONs and PUTs them into Consul |
-| `postgres/init-scripts/` | SQL run once at DB creation | PostgreSQL extensions, grants |
+> Orchestration layer for the InCleanHome microservices platform.
 
-## Architecture in one paragraph
+This repo does NOT contain application code. It contains:
+- The `docker-compose.yml` that wires up Consul + 7 PostgreSQL databases + Gateway + 7 microservices.
+- The Consul KV configuration JSONs (one per service) — non-sensitive settings.
+- A one-shot seeder that loads those JSONs into Consul on startup.
+- PostgreSQL init scripts (extensions).
+- Operational scripts (start, stop, reset, log tailing, KV dumping).
+- Architecture documentation.
 
-**HashiCorp Consul** acts as both Config Server and Service Discovery. A
-one-shot **consul-seeder** loads JSON configs into Consul KV at startup. The
-**API Gateway (YARP, .NET 9)** is the only externally exposed service; it
-routes to the **IAM Service** and **Profile Service** behind it. Each
-microservice owns its own **PostgreSQL** database. Service discovery is
-**opt-in via environment variable** (`CONSUL_DISCOVERY_ENABLED`) and can be
-turned off without code changes.
+The actual microservices live in their own repos as **siblings of this folder**.
 
-## Repos in the system
+## TL;DR — first run
+
+```bash
+cp .env.example .env
+# edit .env, set JWT_SIGNING_KEY and other secrets
+docker compose up --build -d
+```
+
+Then open:
+- Consul UI: http://localhost:8500
+- API Gateway: http://localhost:8080
+- IAM Swagger: http://localhost:5001/swagger
+- ... etc. (see `docs/how-to-run.md`)
+
+## Repos consumed by this platform
 
 | Repo | What it is |
 |---|---|
-| **incleanhome-platform** (this) | Orchestration, Consul configs, scripts |
-| [`incleanhome-api-gateway`](https://github.com/UPC-pre-SI657-2610-7943-Grupo3/incleanhome-api-gateway) | YARP-based API Gateway in .NET 9 |
-| [`incleanhome-iam-service`](https://github.com/UPC-pre-SI657-2610-7943-Grupo3/incleanhome-iam-service) | Identity and Access Management |
-| [`incleanhome-profile-service`](https://github.com/UPC-pre-SI657-2610-7943-Grupo3/incleanhome-profile-service) | User profiles |
+| `incleanhome-platform/` | This repo |
+| `incleanhome-api-gateway/` | YARP reverse proxy |
+| `incleanhome-iam-service/` | Identity & Access Management |
+| `incleanhome-profile-service/` | Client + worker profiles |
+| `incleanhome-booking-service/` | Booking requests |
+| `incleanhome-payment-service/` | Payments + MercadoPago |
+| `incleanhome-communication-service/` | Messaging (Twilio) + Notifications (FCM + in-app) |
+| `incleanhome-reviews-service/` | Reviews + Reports + Suspension appeals |
+| `incleanhome-search-service/` | Worker discovery + availability |
 
-Future repos (placeholder configs already prepared):
-`incleanhome-booking-service`, `incleanhome-payment-service`,
-`incleanhome-communication-service`, `incleanhome-reviews-service`,
-`incleanhome-search-service`.
+All these MUST be cloned/extracted as **sibling folders** to this one.
 
-## Architecture decisions
+## Folder structure
 
-### Why Consul instead of a custom Config Server + Discovery Server
+```
+incleanhome-platform/
+├── README.md                                  (this file)
+├── .env.example                               (copy to .env)
+├── docker-compose.yml                         (orchestration)
+├── consul/
+│   ├── consul-config.json                     (consul agent config)
+│   └── config-data/                           (one JSON per service)
+│       ├── api-gateway.json
+│       ├── iam-service.json
+│       ├── profile-service.json
+│       ├── booking-service.json
+│       ├── payment-service.json
+│       ├── communication-service.json
+│       ├── reviews-service.json
+│       └── search-service.json
+├── consul-seeder/                             (one-shot KV seeder)
+├── postgres/init-scripts/                     (extensions: uuid-ossp, pgcrypto)
+├── scripts/                                   (start/stop/reset/logs/kv-dump)
+└── docs/
+    ├── architecture.md
+    ├── how-to-run.md
+    ├── env-vars-reference.md
+    ├── adding-a-service.md
+    └── event-catalog.md
+```
 
-The Spring Cloud reference project shown in class implements Config Server
-and Discovery Server as bespoke Spring Boot applications. We considered
-rebuilding them in .NET and decided against it:
+## Architecture summary
 
-- Off-the-shelf Consul covers both roles in a single component.
-- Microsoft provides official client integration (`Microsoft.Extensions.ServiceDiscovery`).
-- It saves ~800 lines of code we would otherwise have to write and maintain.
-- The local-and-cloud story is identical (same Docker image either way).
+- **API Gateway** (YARP) at port 8080 — single entry point for the frontend.
+- **Consul** at port 8500 — config server (KV) + service discovery.
+- **CloudAMQP** (external) — RabbitMQ as a service for inter-service events.
+- **Database-per-service** — every microservice owns its own PostgreSQL DB.
+- **JWT (HS256)** — issued by IAM, validated by gateway AND by every microservice.
 
-Conceptually, Consul fulfills exactly the same architectural roles as
-`config-service` + `registry-service` in the reference project. The
-defense is: same pattern, more pragmatic implementation.
-
-### Why one PostgreSQL container per microservice
-Database-per-service is a foundational pattern in microservices: it
-prevents any service from depending on another's schema, and it allows
-independent evolution. We use separate containers (not just separate
-databases inside one container) to make ownership crystal clear.
-
-## License
-For academic use - InCleanHome team.
+See `docs/architecture.md` for the full picture, including the event map and
+external dependencies (Auth0, MercadoPago, Twilio, Firebase).

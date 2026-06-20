@@ -1,34 +1,62 @@
 {
   "ServiceInfo": {
     "Name": "communication-service",
-    "Version": "0.1.0",
-    "Description": "Unified messaging and notifications service (Messaging + Notifications bounded contexts)"
+    "Version": "1.0.0",
+    "Description": "Communication — Messaging (Twilio) + Notifications (FCM + in-app)"
   },
   "Jwt": {
     "Issuer": "incleanhome",
     "Audience": "incleanhome-api"
   },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://incleanhome.web.app"
+    ]
+  },
   "Database": {
     "AutoMigrate": true,
     "SeedData": false
   },
-  "Messaging": {
-    "MaxMessageLength": 1000,
-    "RetentionDays": 90
-  },
-  "Notifications": {
-    "BatchSize": 100,
-    "RetryAttempts": 3,
-    "RetryDelaySeconds": 30
-  },
   "Twilio": {
-    "AccountSid": "REPLACE_WITH_TWILIO_SID",
-    "FromNumber": "+1234567890",
-    "Enabled": false
+    "Enabled": true,
+    "FromNumber": "+1234567890"
   },
   "Firebase": {
-    "ProjectId": "incleanhome",
-    "Enabled": false
+    "Enabled": true,
+    "ProjectId": "incleanhome"
   },
-  "Status": "PLACEHOLDER - Service not yet implemented"
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service:5001",
+    "ProfileServiceUrl": "http://profile-service:5002"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.communication.events" },
+    "Consumers": {
+      "UserRegistered": true,
+      "WorkerDocumentsApproved": true,
+      "WorkerDocumentsRejected": true,
+      "UserSuspended": true,
+      "UserSuspensionCleared": true,
+      "BookingCreated": true,
+      "BookingConfirmed": true,
+      "BookingCompleted": true,
+      "BookingCancelled": true,
+      "PaymentProcessed": true,
+      "PaymentFailed": true,
+      "ReviewSubmitted": true,
+      "ReportSubmitted": true,
+      "ReportConfirmed": true,
+      "SuspensionAppealSubmitted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
 }

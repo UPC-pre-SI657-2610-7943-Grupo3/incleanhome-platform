@@ -1,30 +1,60 @@
 # InCleanHome - Docker Compose for local development
-# This file orchestrates the full InCleanHome platform locally.
-# Assumes a sibling-folder layout (Option 1 of the deployment strategy):
+# This file orchestrates the full InCleanHome microservices platform locally.
+# Assumes a sibling-folder layout:
 #
-#   ~/proyectos/incleanhome/
-#   ├── incleanhome-platform/        
+#   ~/Downloads/incleanhome/
+#   ├── incleanhome-platform/             (this repo)
 #   ├── incleanhome-api-gateway/
 #   ├── incleanhome-iam-service/
-#   └── incleanhome-profile-service/
+#   ├── incleanhome-profile-service/
+#   ├── incleanhome-booking-service/
+#   ├── incleanhome-payment-service/
+#   ├── incleanhome-communication-service/
+#   ├── incleanhome-reviews-service/
+#   └── incleanhome-search-service/
 #
 # Usage:
 #   1. Copy .env.example to .env and fill in the secrets.
-#   2. Run: docker compose up --build
-#   3. Open Consul UI: http://localhost:8500
-#   4. Open API Gateway: http://localhost:8080
-
+#   2. Run: docker compose up --build -d
+#   3. Open Consul UI:      http://localhost:8500
+#   4. Open API Gateway:    http://localhost:8080
+#   5. Open Swagger of each microservice on its port (5001-5007).
+#
+# Ports map:
+#   8080  api-gateway
+#   8500  consul UI
+#   5001  iam-service
+#   5002  profile-service
+#   5003  booking-service
+#   5004  payment-service
+#   5005  communication-service
+#   5006  reviews-service
+#   5007  search-service
+#
+#   5532  iam-db
+#   5533  profile-db
+#   5534  booking-db
+#   5535  payment-db
+#   5536  communication-db
+#   5537  reviews-db
+#   5538  search-db
+#
+# NOTE: If you have NOT yet downloaded the 5 new microservice repos (booking,
+# payment, communication, reviews, search), comment out those sections below
+# to bring up just consul + gateway + iam + profile as before.
 
 name: incleanhome
 
 services:
+  
+  # INFRASTRUCTURE
   # CONSUL - Config Server + Service Discovery
   consul:
     image: hashicorp/consul:1.18
     container_name: incleanhome-consul
     restart: unless-stopped
     ports:
-      - "8500:8500"   # UI and HTTP API
+      - "8500:8500"     # UI + HTTP API
       - "8600:8600/udp" # DNS
     command: >
       agent -server -ui -bootstrap-expect=1
@@ -42,9 +72,7 @@ services:
       retries: 5
       start_period: 10s
 
-  
-  # CONSUL SEEDER - Loads config JSONs into Consul KV at startup
-  # Runs ONCE: reads consul/config-data/*.json and PUTs them into Consul KV
+  # CONSUL SEEDER - Loads config JSONs into Consul KV at startup (one-shot)
   consul-seeder:
     build:
       context: ./consul-seeder
@@ -58,9 +86,11 @@ services:
       CONSUL_HTTP_ADDR: http://consul:8500
     networks:
       - incleanhome-net
-    restart: "no"  # Run once and exit
+    restart: "no"
 
-  # POSTGRESQL - IAM Service Database
+  
+  # DATABASES (one per microservice — database-per-service pattern)
+
   iam-db:
     image: postgres:16-alpine
     container_name: incleanhome-iam-db
@@ -70,7 +100,7 @@ services:
       POSTGRES_USER: ${IAM_DB_USER:-iam_user}
       POSTGRES_PASSWORD: ${IAM_DB_PASSWORD:-iam_pass}
     ports:
-      - "5532:5432"  
+      - "5532:5432"
     volumes:
       - iam-db-data:/var/lib/postgresql/data
       - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
@@ -82,7 +112,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # POSTGRESQL - Profile Service Database
   profile-db:
     image: postgres:16-alpine
     container_name: incleanhome-profile-db
@@ -104,6 +133,111 @@ services:
       timeout: 5s
       retries: 5
 
+  booking-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-booking-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: booking_db
+      POSTGRES_USER: ${BOOKING_DB_USER:-booking_user}
+      POSTGRES_PASSWORD: ${BOOKING_DB_PASSWORD:-booking_pass}
+    ports:
+      - "5534:5432"
+    volumes:
+      - booking-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BOOKING_DB_USER:-booking_user} -d booking_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  payment-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-payment-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: ${PAYMENT_DB_USER:-payment_user}
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:-payment_pass}
+    ports:
+      - "5535:5432"
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PAYMENT_DB_USER:-payment_user} -d payment_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  communication-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-communication-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: communication_db
+      POSTGRES_USER: ${COMMUNICATION_DB_USER:-communication_user}
+      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-communication_pass}
+    ports:
+      - "5536:5432"
+    volumes:
+      - communication-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${COMMUNICATION_DB_USER:-communication_user} -d communication_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  reviews-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-reviews-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reviews_db
+      POSTGRES_USER: ${REVIEWS_DB_USER:-reviews_user}
+      POSTGRES_PASSWORD: ${REVIEWS_DB_PASSWORD:-reviews_pass}
+    ports:
+      - "5537:5432"
+    volumes:
+      - reviews-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${REVIEWS_DB_USER:-reviews_user} -d reviews_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  search-db:
+    image: postgres:16-alpine
+    container_name: incleanhome-search-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: search_db
+      POSTGRES_USER: ${SEARCH_DB_USER:-search_user}
+      POSTGRES_PASSWORD: ${SEARCH_DB_PASSWORD:-search_pass}
+    ports:
+      - "5538:5432"
+    volumes:
+      - search-db-data:/var/lib/postgresql/data
+      - ./postgres/init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SEARCH_DB_USER:-search_user} -d search_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # API GATEWAY (YARP)
   api-gateway:
     build:
@@ -119,6 +253,7 @@ services:
       CONSUL_HTTP_ADDR: http://consul:8500
       CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
       SERVICE_NAME: api-gateway
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
     depends_on:
       consul:
         condition: service_healthy
@@ -133,7 +268,8 @@ services:
       retries: 5
       start_period: 30s
 
-  # IAM SERVICE
+  
+  # MICROSERVICES
   iam-service:
     build:
       context: ../incleanhome-iam-service
@@ -141,17 +277,19 @@ services:
     container_name: incleanhome-iam-service
     restart: unless-stopped
     ports:
-      - "5001:5001"  # internal port - only reachable through the gateway
+      - "5001:5001"
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:5001
       CONSUL_HTTP_ADDR: http://consul:8500
       CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
       SERVICE_NAME: iam-service
-      # Secrets (not in Consul - injected by env)
       IAM_DB_CONNECTION: "Host=iam-db;Port=5432;Database=iam_db;Username=${IAM_DB_USER:-iam_user};Password=${IAM_DB_PASSWORD:-iam_pass}"
-      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-please-change-this-to-a-strong-secret-with-at-least-32-chars}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
       AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@incleanhome.pe}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       iam-db:
         condition: service_healthy
@@ -168,8 +306,6 @@ services:
       retries: 5
       start_period: 30s
 
-
-  # PROFILE SERVICE
   profile-service:
     build:
       context: ../incleanhome-profile-service
@@ -185,7 +321,8 @@ services:
       CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
       SERVICE_NAME: profile-service
       PROFILE_DB_CONNECTION: "Host=profile-db;Port=5432;Database=profile_db;Username=${PROFILE_DB_USER:-profile_user};Password=${PROFILE_DB_PASSWORD:-profile_pass}"
-      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-please-change-this-to-a-strong-secret-with-at-least-32-chars}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
     depends_on:
       profile-db:
         condition: service_healthy
@@ -202,6 +339,182 @@ services:
       retries: 5
       start_period: 30s
 
+  # The following 5 services are part of the full microservices set.
+  # COMMENT OUT any section whose repo is not yet downloaded next to platform.
+
+  booking-service:
+    build:
+      context: ../incleanhome-booking-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-booking-service
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5003
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: booking-service
+      BOOKING_DB_CONNECTION: "Host=booking-db;Port=5432;Database=booking_db;Username=${BOOKING_DB_USER:-booking_user};Password=${BOOKING_DB_PASSWORD:-booking_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+    depends_on:
+      booking-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  payment-service:
+    build:
+      context: ../incleanhome-payment-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-payment-service
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5004
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: payment-service
+      PAYMENT_DB_CONNECTION: "Host=payment-db;Port=5432;Database=payment_db;Username=${PAYMENT_DB_USER:-payment_user};Password=${PAYMENT_DB_PASSWORD:-payment_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_PUBLIC_KEY: ${MERCADOPAGO_PUBLIC_KEY:-}
+    depends_on:
+      payment-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5004/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  communication-service:
+    build:
+      context: ../incleanhome-communication-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-communication-service
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5005
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: communication-service
+      COMMUNICATION_DB_CONNECTION: "Host=communication-db;Port=5432;Database=communication_db;Username=${COMMUNICATION_DB_USER:-communication_user};Password=${COMMUNICATION_DB_PASSWORD:-communication_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_API_KEY_SID: ${TWILIO_API_KEY_SID:-}
+      TWILIO_API_KEY_SECRET: ${TWILIO_API_KEY_SECRET:-}
+      TWILIO_CONVERSATIONS_SERVICE_SID: ${TWILIO_CONVERSATIONS_SERVICE_SID:-}
+      FIREBASE_CREDENTIALS_JSON: ${FIREBASE_CREDENTIALS_JSON:-}
+    depends_on:
+      communication-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5005/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  reviews-service:
+    build:
+      context: ../incleanhome-reviews-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-reviews-service
+    restart: unless-stopped
+    ports:
+      - "5006:5006"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5006
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: reviews-service
+      REVIEWS_DB_CONNECTION: "Host=reviews-db;Port=5432;Database=reviews_db;Username=${REVIEWS_DB_USER:-reviews_user};Password=${REVIEWS_DB_PASSWORD:-reviews_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+    depends_on:
+      reviews-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5006/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  search-service:
+    build:
+      context: ../incleanhome-search-service
+      dockerfile: Dockerfile
+    container_name: incleanhome-search-service
+    restart: unless-stopped
+    ports:
+      - "5007:5007"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:5007
+      CONSUL_HTTP_ADDR: http://consul:8500
+      CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
+      SERVICE_NAME: search-service
+      SEARCH_DB_CONNECTION: "Host=search-db;Port=5432;Database=search_db;Username=${SEARCH_DB_USER:-search_user};Password=${SEARCH_DB_PASSWORD:-search_pass}"
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      RABBITMQ_URL: ${RABBITMQ_URL:-}
+    depends_on:
+      search-db:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      consul-seeder:
+        condition: service_completed_successfully
+    networks:
+      - incleanhome-net
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5007/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
 
 # Networks and Volumes
 networks:
@@ -213,3 +526,8 @@ volumes:
   consul-data:
   iam-db-data:
   profile-db-data:
+  booking-db-data:
+  payment-db-data:
+  communication-db-data:
+  reviews-db-data:
+  search-db-data:
