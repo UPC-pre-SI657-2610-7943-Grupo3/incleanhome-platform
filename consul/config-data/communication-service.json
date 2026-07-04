@@ -21,12 +21,7 @@
     "SeedData": false
   },
   "Twilio": {
-    "Enabled": true,
-    "FromNumber": "+1234567890"
-  },
-  "Firebase": {
-    "Enabled": true,
-    "ProjectId": "incleanhome"
+    "Enabled": true
   },
   "Dependencies": {
     "IamServiceUrl": "http://iam-service:5001",

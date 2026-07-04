@@ -1,0 +1,40 @@
+{
+  "ServiceInfo": {
+    "Name": "profile-service",
+    "Version": "1.0.0",
+    "Description": "Profile management — ClientProfile + WorkerProfile"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.profile.events" },
+    "Consumers": {
+      "ReviewSubmitted": true,
+      "UserDeleted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

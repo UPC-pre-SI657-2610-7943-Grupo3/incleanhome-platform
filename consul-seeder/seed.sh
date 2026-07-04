@@ -10,6 +10,7 @@ set -e
 CONFIG_DIR="${CONFIG_DIR:-/config-data}"
 CONSUL_HTTP_ADDR="${CONSUL_HTTP_ADDR:-http://consul:8500}"
 
+
 echo " InCleanHome Consul Seeder"
 echo " Consul:  $CONSUL_HTTP_ADDR"
 echo " Source:  $CONFIG_DIR"

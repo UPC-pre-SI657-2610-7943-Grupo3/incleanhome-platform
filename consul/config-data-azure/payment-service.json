@@ -1,0 +1,51 @@
+{
+  "ServiceInfo": {
+    "Name": "payment-service",
+    "Version": "1.0.0",
+    "Description": "Payments — ServicePayment + PaymentMethod (MercadoPago integration)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Payment": {
+    "PlatformFeePercent": 10,
+    "DefaultCurrency": "PEN"
+  },
+  "MercadoPago": {
+    "Enabled": true,
+    "FrontendBaseUrl": "https://frontend-incleanhome.netlify.app",
+    "BaseApiUrl": "https://api.mercadopago.com"
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service",
+    "ProfileServiceUrl": "http://profile-service",
+    "BookingServiceUrl": "http://booking-service",
+    "CommunicationServiceUrl": "http://communication-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.payment.events" },
+    "Consumers": {
+      "BookingCompleted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

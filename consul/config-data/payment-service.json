@@ -26,10 +26,8 @@
   },
   "MercadoPago": {
     "Enabled": true,
-    "SuccessUrl": "https://incleanhome.web.app/payment/success",
-    "FailureUrl": "https://incleanhome.web.app/payment/failure",
-    "PendingUrl": "https://incleanhome.web.app/payment/pending",
-    "NotificationUrl": "http://localhost:8080/api/v1/mercadopago/webhook"
+    "FrontendBaseUrl": "http://localhost:5173",
+    "BaseApiUrl": "https://api.mercadopago.com"
   },
   "Dependencies": {
     "IamServiceUrl": "http://iam-service:5001",

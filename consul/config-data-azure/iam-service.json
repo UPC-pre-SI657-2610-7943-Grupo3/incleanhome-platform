@@ -1,0 +1,49 @@
+{
+  "ServiceInfo": {
+    "Name": "iam-service",
+    "Version": "1.0.0",
+    "Description": "Identity & Access Management — users, auth, worker docs"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api",
+    "ExpirationDays": 7
+  },
+  "Auth0": {
+    "Enabled": true,
+    "Domain": "incleanhome.us.auth0.com",
+    "Audience": "https://incleanhome-api",
+    "ClientId": "hM5v6Qxtal8pL7Hmn7Rb3zF92I8wphl5"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Dependencies": {
+    "ProfileServiceUrl": "http://profile-service",
+    "CommunicationServiceUrl": "http://communication-service"
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": true
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": {
+      "Exchange": "incleanhome.iam.events"
+    }
+  },
+  "AdminSeed": {
+    "Email": "admin@incleanhome.pe"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

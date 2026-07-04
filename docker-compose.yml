@@ -46,8 +46,8 @@
 name: incleanhome
 
 services:
-  
   # INFRASTRUCTURE
+
   # CONSUL - Config Server + Service Discovery
   consul:
     image: hashicorp/consul:1.18
@@ -88,7 +88,6 @@ services:
       - incleanhome-net
     restart: "no"
 
-  
   # DATABASES (one per microservice — database-per-service pattern)
 
   iam-db:
@@ -254,6 +253,7 @@ services:
       CONSUL_DISCOVERY_ENABLED: ${CONSUL_DISCOVERY_ENABLED:-true}
       SERVICE_NAME: api-gateway
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
     depends_on:
       consul:
         condition: service_healthy
@@ -268,8 +268,8 @@ services:
       retries: 5
       start_period: 30s
 
-  
   # MICROSERVICES
+
   iam-service:
     build:
       context: ../incleanhome-iam-service
@@ -286,7 +286,8 @@ services:
       SERVICE_NAME: iam-service
       IAM_DB_CONNECTION: "Host=iam-db;Port=5432;Database=iam_db;Username=${IAM_DB_USER:-iam_user};Password=${IAM_DB_PASSWORD:-iam_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
-      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
+      Auth0__ClientSecret: ${Auth0__ClientSecret:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@incleanhome.pe}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -322,6 +323,7 @@ services:
       SERVICE_NAME: profile-service
       PROFILE_DB_CONNECTION: "Host=profile-db;Port=5432;Database=profile_db;Username=${PROFILE_DB_USER:-profile_user};Password=${PROFILE_DB_PASSWORD:-profile_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
     depends_on:
       profile-db:
@@ -339,8 +341,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # The following 5 services are part of the full microservices set.
-  # COMMENT OUT any section whose repo is not yet downloaded next to platform.
 
   booking-service:
     build:
@@ -358,6 +358,7 @@ services:
       SERVICE_NAME: booking-service
       BOOKING_DB_CONNECTION: "Host=booking-db;Port=5432;Database=booking_db;Username=${BOOKING_DB_USER:-booking_user};Password=${BOOKING_DB_PASSWORD:-booking_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
     depends_on:
       booking-db:
@@ -391,9 +392,10 @@ services:
       SERVICE_NAME: payment-service
       PAYMENT_DB_CONNECTION: "Host=payment-db;Port=5432;Database=payment_db;Username=${PAYMENT_DB_USER:-payment_user};Password=${PAYMENT_DB_PASSWORD:-payment_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
-      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
-      MERCADOPAGO_PUBLIC_KEY: ${MERCADOPAGO_PUBLIC_KEY:-}
+      MercadoPago__AccessToken: ${MercadoPago__AccessToken:-}
+      MercadoPago__PublicKey: ${MercadoPago__PublicKey:-}
     depends_on:
       payment-db:
         condition: service_healthy
@@ -426,13 +428,16 @@ services:
       SERVICE_NAME: communication-service
       COMMUNICATION_DB_CONNECTION: "Host=communication-db;Port=5432;Database=communication_db;Username=${COMMUNICATION_DB_USER:-communication_user};Password=${COMMUNICATION_DB_PASSWORD:-communication_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
-      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
-      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
-      TWILIO_API_KEY_SID: ${TWILIO_API_KEY_SID:-}
-      TWILIO_API_KEY_SECRET: ${TWILIO_API_KEY_SECRET:-}
-      TWILIO_CONVERSATIONS_SERVICE_SID: ${TWILIO_CONVERSATIONS_SERVICE_SID:-}
-      FIREBASE_CREDENTIALS_JSON: ${FIREBASE_CREDENTIALS_JSON:-}
+      Twilio__AccountSid: ${Twilio__AccountSid:-}
+      Twilio__AuthToken: ${Twilio__AuthToken:-}
+      Twilio__ApiKeySid: ${Twilio__ApiKeySid:-}
+      Twilio__ApiKeySecret: ${Twilio__ApiKeySecret:-}
+      Twilio__ConversationServiceSid: ${Twilio__ConversationServiceSid:-}
+      # Firebase credentials are now baked into the image via the .csproj
+      # CopyToPublishDirectory entry. To override, set FIREBASE_CREDENTIALS_JSON
+      # to a path inside the container where you mount your own JSON.
     depends_on:
       communication-db:
         condition: service_healthy
@@ -465,6 +470,7 @@ services:
       SERVICE_NAME: reviews-service
       REVIEWS_DB_CONNECTION: "Host=reviews-db;Port=5432;Database=reviews_db;Username=${REVIEWS_DB_USER:-reviews_user};Password=${REVIEWS_DB_PASSWORD:-reviews_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
     depends_on:
       reviews-db:
@@ -498,6 +504,7 @@ services:
       SERVICE_NAME: search-service
       SEARCH_DB_CONNECTION: "Host=search-db;Port=5432;Database=search_db;Username=${SEARCH_DB_USER:-search_user};Password=${SEARCH_DB_PASSWORD:-search_pass}"
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       RABBITMQ_URL: ${RABBITMQ_URL:-}
     depends_on:
       search-db:
@@ -514,7 +521,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-
 
 # Networks and Volumes
 networks:

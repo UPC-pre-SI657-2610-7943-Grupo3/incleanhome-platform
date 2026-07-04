@@ -1,0 +1,57 @@
+{
+  "ServiceInfo": {
+    "Name": "communication-service",
+    "Version": "1.0.0",
+    "Description": "Communication — Messaging (Twilio) + Notifications (FCM + in-app)"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Twilio": {
+    "Enabled": true
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service",
+    "ProfileServiceUrl": "http://profile-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.communication.events" },
+    "Consumers": {
+      "UserRegistered": true,
+      "WorkerDocumentsApproved": true,
+      "WorkerDocumentsRejected": true,
+      "UserSuspended": true,
+      "UserSuspensionCleared": true,
+      "BookingCreated": true,
+      "BookingConfirmed": true,
+      "BookingCompleted": true,
+      "BookingCancelled": true,
+      "PaymentProcessed": true,
+      "PaymentFailed": true,
+      "ReviewSubmitted": true,
+      "ReportSubmitted": true,
+      "ReportConfirmed": true,
+      "SuspensionAppealSubmitted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

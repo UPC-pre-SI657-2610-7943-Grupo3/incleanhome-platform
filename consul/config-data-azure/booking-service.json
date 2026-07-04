@@ -1,0 +1,46 @@
+{
+  "ServiceInfo": {
+    "Name": "booking-service",
+    "Version": "1.0.0",
+    "Description": "Booking requests — household hires worker for date/time"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Booking": {
+    "MinAdvanceHours": 2,
+    "MaxAdvanceDays": 90,
+    "DefaultDurationMinutes": 120,
+    "CancellationGraceHours": 24,
+    "PlatformFeePercent": 10
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service",
+    "ProfileServiceUrl": "http://profile-service",
+    "PaymentServiceUrl": "http://payment-service",
+    "CommunicationServiceUrl": "http://communication-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.booking.events" }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

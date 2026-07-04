@@ -1,0 +1,33 @@
+# Dockerfile.azure — variante del consul-seeder para Azure Container Apps Jobs.
+#
+# La imagen local (./Dockerfile) espera que /config-data se monte como volumen
+# (ver docker-compose.yml). Azure Container Apps Jobs NO soporta bind mounts
+# desde el repo, así que esta variante hornea el config-data-azure/ (mismo
+# contenido que consul/config-data/ pero con las URLs internas sin puerto,
+# porque Container Apps resuelve http://<app-name> directo, sin :5001 etc.)
+# dentro de la imagen en build time.
+#
+# IMPORTANTE: el build context de este Dockerfile debe ser la carpeta
+# incleanhome-platform/ (el padre de consul-seeder/), NO consul-seeder/,
+# porque necesita alcanzar ../consul/config-data-azure.
+#
+# Build:
+#   cd incleanhome-platform
+#   docker build -f consul-seeder/Dockerfile.azure -t <acr>/consul-seeder:latest .
+#
+FROM alpine:3.19
+
+RUN apk add --no-cache curl jq
+
+COPY consul-seeder/seed.sh /seed.sh
+RUN chmod +x /seed.sh
+
+# Config-data horneado en la imagen (equivalente al volumen ./consul/config-data
+# de docker-compose, pero con direcciones internas sin puerto para Azure).
+COPY consul/config-data-azure /config-data
+
+# Puede sobreescribirse vía env var en el Container Apps Job.
+ENV CONSUL_HTTP_ADDR=http://consul
+ENV CONFIG_DIR=/config-data
+
+ENTRYPOINT ["/seed.sh"]

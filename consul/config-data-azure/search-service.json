@@ -1,0 +1,52 @@
+{
+  "ServiceInfo": {
+    "Name": "search-service",
+    "Version": "1.0.0",
+    "Description": "Search & Catalog — AvailabilitySlot + worker discovery"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Search": {
+    "DefaultPageSize": 20,
+    "MaxPageSize": 100,
+    "CacheTtlSeconds": 60
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service",
+    "ProfileServiceUrl": "http://profile-service",
+    "BookingServiceUrl": "http://booking-service",
+    "ReviewsServiceUrl": "http://reviews-service",
+    "PaymentServiceUrl": "http://payment-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.search.events" },
+    "Consumers": {
+      "WorkerProfileUpdated": true,
+      "BookingCompleted": true,
+      "WorkerDocumentsApproved": true,
+      "UserSuspended": true,
+      "UserSuspensionCleared": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

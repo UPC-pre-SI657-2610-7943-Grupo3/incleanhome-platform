@@ -1,0 +1,47 @@
+{
+  "ServiceInfo": {
+    "Name": "reviews-service",
+    "Version": "1.0.0",
+    "Description": "Reviews & Evaluation — Review + Report + SuspensionAppeal"
+  },
+  "Jwt": {
+    "Issuer": "incleanhome",
+    "Audience": "incleanhome-api"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://localhost:8080",
+      "https://frontend-incleanhome.netlify.app"
+    ]
+  },
+  "Database": {
+    "AutoMigrate": true,
+    "SeedData": false
+  },
+  "Reviews": {
+    "ReportThresholdToSuspend": 3,
+    "DefaultSuspensionDays": 30,
+    "AllowEditWithinHours": 24
+  },
+  "Dependencies": {
+    "IamServiceUrl": "http://iam-service",
+    "ProfileServiceUrl": "http://profile-service",
+    "BookingServiceUrl": "http://booking-service",
+    "CommunicationServiceUrl": "http://communication-service"
+  },
+  "Messaging": {
+    "Enabled": true,
+    "Publisher": { "Exchange": "incleanhome.reviews.events" },
+    "Consumers": {
+      "BookingCompleted": true
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
